@@ -1,0 +1,16 @@
+import { NextRequest, NextResponse } from "next/server"
+import { pan } from "@/lib/pan-client"
+
+export async function POST(req: NextRequest) {
+  try {
+    const { walletId, amount } = await req.json()
+    if (!walletId || !amount) {
+      return NextResponse.json({ error: "walletId and amount are required" }, { status: 400 })
+    }
+    const intent = await pan.lend({ walletId, amount })
+    return NextResponse.json(intent)
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to create lend intent"
+    return NextResponse.json({ error: message }, { status: 500 })
+  }
+}
